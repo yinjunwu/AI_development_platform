@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>集团 AI 开发平台</title>
+<meta name="claude:search" content="集团企业内部 AI 开发平台的可交互演示网页，红金配色的企业级控制台。先选择身份进入：平台管理员看运营驾驶舱、算力资源池、计量计费和 AI 网关；算法工程师看开发环境、训练任务和模型仓库；业务开发者看智能体工场、编排调试和资产市场；一线员工进入 AI 门户对话。类似阿里云百炼、华为 ModelArts、火山引擎 HiAgent 一类的 AI 中台控制台。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work：企业级 AI 中台控制台，稳重、信息密、像已上线产品
+   IDEA 对标百炼 / ModelArts / HiAgent 的控制台：顶栏 + 分组侧栏 + 面包屑 + 卡片与表格
+   PICTURE 每个身份的首页主图：管理员看利用率曲线和租户配额条，工程师看任务与配额，开发者看编排调试器，员工看对话门户
+   COLOUR 中国红 #C8161D 为主，金黄 #E59A1C 为辅，深蓝 #12233F 顶栏，深灰文字，白卡片浅灰底
+   TYPE Noto Sans SC 正文与标题 + Barlow 数字
+   LAYOUT 顶栏 56px、侧栏 216px、内容区卡片栅格；900px 以下侧栏变横向菜单 */
+:root{color-scheme:light;--red:#C8161D;--red-d:#A01218;--red-l:#FCEDEE;--gold:#E59A1C;--gold-d:#B87410;--gold-l:#FDF3E2;--navy:#12233F;--navy-2:#1D3459;--blue:#2F5DA8;--blue-l:#EAF0F9;--ok:#2E7D52;--ok-l:#E8F3EC;--ink:#1F2329;--ink-2:#3B4048;--mute:#646A73;--line:#E3E5E9;--bg:#F3F4F6;--card:#FFFFFF}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.6 'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-family:Barlow,'Noto Sans SC',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top{height:56px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:16px;padding:0 16px;position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;white-space:nowrap}
+.mark{width:30px;height:30px;border-radius:6px;background:var(--red);display:grid;place-items:center;color:#F7C35C;font:700 13px Barlow,sans-serif}
+.ws{display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #33496d;border-radius:4px;font-size:13px;color:#D5DCE8;white-space:nowrap}
+.search{flex:1;max-width:420px;display:flex;align-items:center;gap:8px;background:#1d3156;border-radius:4px;padding:0 10px;height:34px;color:#9fb0c9}
+.search input{border:0;background:transparent;color:#fff;outline:0;width:100%;font-size:13px}
+.tb{display:flex;align-items:center;gap:6px;margin-left:auto}
+.ib{width:36px;height:36px;border:0;border-radius:4px;background:transparent;color:#D5DCE8;display:grid;place-items:center;position:relative}
+.ib:hover{background:#1d3156}
+.dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.me{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:4px;border:0;background:transparent;color:#fff;text-align:left}
+.me:hover{background:#1d3156}
+.av{width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.me small{display:block;font-size:12px;color:#9fb0c9;line-height:1.2}
+.me b{font-size:13px;line-height:1.2}
+.shell{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.side{background:var(--card);border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.grp{font-size:12px;color:var(--mute);padding:14px 12px 6px}
+.nv{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border:0;border-radius:4px;background:transparent;text-align:left;color:var(--ink-2);font-size:14px;width:100%}
+.nv:hover{background:var(--bg)}
+.nv[aria-current=page]{background:var(--red-l);color:var(--red);font-weight:500}
+.side .ver{margin-top:auto;padding:12px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+.main{padding:16px 24px 40px;display:flex;flex-direction:column;gap:16px}
+.crumb{font-size:13px;color:var(--mute)}
+.crumb b{color:var(--ink);font-weight:400}
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.ph h1{margin:0;font-size:22px;line-height:1.3}
+.ph p{margin:4px 0 0;color:var(--mute);font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{height:34px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px}
+.btn:hover{border-color:var(--red);color:var(--red)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri:hover{background:var(--red-d);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.sm{height:28px;padding:0 10px;font-size:13px}
+.btn.link{border:0;background:transparent;color:var(--blue);padding:0 4px;height:28px}
+.btn.link:hover{color:var(--red)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px 20px}
+.card h2{margin:0 0 12px;font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 small{font-size:12px;color:var(--mute);font-weight:400}
+.g{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g21{grid-template-columns:minmax(0,2fr) minmax(280px,1fr)}
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi span{color:var(--mute);font-size:13px}
+.kpi strong{font:600 30px/1.2 Barlow,sans-serif}
+.kpi strong small{font-size:15px;color:var(--mute);font-weight:500}
+.kpi em{font-style:normal;font-size:12px;color:var(--mute)}
+.up{color:var(--red)}.dn{color:var(--ok)}
+.kpi.hero{background:var(--red);color:#fff;border-color:var(--red)}
+.kpi.hero span,.kpi.hero em,.kpi.hero strong small{color:#FBD9DA}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+thead th{background:#F7F8FA;color:var(--mute);font-weight:500;white-space:nowrap}
+tbody tr:hover td{background:#FAFAFB}
+.r{text-align:right}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:3px;font-size:12px;white-space:nowrap;background:var(--bg);color:var(--ink-2);border:1px solid var(--line)}
+.t-red{background:var(--red-l);color:var(--red);border-color:#F5C9CB}
+.t-gold{background:var(--gold-l);color:var(--gold-d);border-color:#F3D9A8}
+.t-blue{background:var(--blue-l);color:var(--blue);border-color:#C9D7EE}
+.t-ok{background:var(--ok-l);color:var(--ok);border-color:#C3E0CF}
+.t-dark{background:var(--navy);color:#fff;border-color:var(--navy)}
+.st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.st::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c,#999)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px;overflow-x:auto}
+.tab{border:0;background:transparent;height:38px;padding:0 12px;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--red);border-bottom-color:var(--red);font-weight:500}
+.prog{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;min-width:80px}
+.prog i{display:block;height:100%;background:var(--blue)}
+.fig{position:relative;height:240px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:12px Barlow,'Noto Sans SC',sans-serif;fill:var(--mute)}
+.hb{display:grid;grid-template-columns:minmax(80px,130px) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:13px}
+.track{position:relative;height:22px;background:var(--bg);border-radius:3px;display:flex;overflow:visible}
+.track .o{background:var(--navy-2);transition:width .5s}
+.track .b{background:var(--gold);transition:width .5s}
+.track .q{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+.leg{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--mute)}
+.leg span{display:flex;align-items:center;gap:6px}.leg i{width:10px;height:10px;display:inline-block;border-radius:2px}
+.alert{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.alert:last-child{border-bottom:0}
+.alert time{color:var(--mute);font-size:12px;white-space:nowrap}
+.note{padding:10px 14px;background:var(--gold-l);border:1px solid #F3D9A8;border-radius:4px;font-size:13px;color:#6b4a0c}
+.mc{display:flex;flex-direction:column;gap:10px}
+.mc .hd{display:flex;gap:10px;align-items:flex-start}
+.mi{width:40px;height:40px;border-radius:6px;display:grid;place-items:center;color:#fff;font:700 14px Barlow,sans-serif;flex:none}
+.mc h3{margin:0;font-size:15px}
+.mc p{margin:0;color:var(--mute);font-size:13px}
+.mc .ft{display:flex;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.form{display:flex;flex-direction:column;gap:14px}
+.fl{display:flex;flex-direction:column;gap:6px}
+.fl>span{font-size:13px;color:var(--ink-2)}
+.fl>span b{color:var(--red)}
+.in{height:36px;border:1px solid var(--line);border-radius:4px;padding:0 10px;background:#fff;font-size:14px;width:100%}
+textarea.in{height:auto;padding:8px 10px;resize:vertical;line-height:1.6}
+.in:focus{border-color:var(--red);outline:0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.opt{border:1px solid var(--line);border-radius:4px;padding:10px 12px;background:#fff;text-align:left;display:flex;flex-direction:column;gap:2px}
+.opt small{color:var(--mute);font-size:12px}
+.opt[aria-pressed=true]{border-color:var(--red);background:var(--red-l)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sw:last-child{border-bottom:0}
+.sw small{display:block;color:var(--mute);font-size:12px}
+.tg{width:40px;height:22px;border-radius:11px;border:0;background:#C9CDD4;position:relative;flex:none}
+.tg::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.tg[aria-checked=true]{background:var(--red)}
+.tg[aria-checked=true]::after{left:21px}
+.chat{display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:4px}
+.msg{max-width:86%;padding:10px 14px;border-radius:8px;font-size:14px;white-space:pre-line}
+.msg.u{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:2px}
+.msg.a{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:2px}
+.msg .src{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;color:var(--mute)}
+.cin{display:flex;gap:8px;align-items:flex-end}
+.cin textarea{flex:1;min-height:44px;max-height:140px}
+.mask{position:fixed;inset:0;background:rgba(18,35,63,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.dlg{background:#fff;border-radius:8px;width:min(620px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.dlg header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.dlg header h3{margin:0;font-size:16px}
+.dlg .bd{padding:18px 20px;overflow-y:auto}
+.dlg footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--line)}
+.dlg pre{margin:0;background:#0f1a2c;color:#d5dce8;padding:12px;border-radius:4px;font-size:12px;line-height:1.7;overflow-x:auto;white-space:pre}
+#toast{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:60}
+.ts{background:var(--navy);color:#fff;padding:10px 16px;border-radius:4px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.2);border-left:3px solid var(--gold);max-width:340px}
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.lg-l{background:var(--navy);color:#fff;padding:48px clamp(24px,4vw,56px);display:flex;flex-direction:column;gap:22px;position:relative;overflow:hidden}
+.lg-l h1{margin:0;font-size:clamp(28px,3vw,40px);line-height:1.2}
+.lg-l p{margin:0;color:#B8C4D6;font-size:15px;max-width:440px}
+.lg-l ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:14px;color:#D5DCE8}
+.lg-l li{display:flex;gap:10px;align-items:center}
+.lg-l li i{width:6px;height:6px;background:var(--gold);flex:none}
+.lg-l .art{margin-top:auto}
+.lg-r{padding:48px clamp(20px,4vw,64px);display:flex;flex-direction:column;gap:18px;justify-content:center;background:#fff}
+.lg-r h2{margin:0;font-size:22px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.role{border:1px solid var(--line);border-radius:8px;padding:16px;background:#fff;text-align:left;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,box-shadow .15s}
+.role:hover{border-color:var(--red);box-shadow:0 4px 16px rgba(200,22,29,.1)}
+.role .rh{display:flex;align-items:center;gap:10px}
+.role b{font-size:15px}
+.role small{color:var(--mute);font-size:12px;display:block}
+.role p{margin:0;font-size:13px;color:var(--ink-2)}
+.role .meta{margin-top:auto}
+.portal{max-width:1180px;margin:0 auto;padding:24px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+.hello{background:linear-gradient(120deg,var(--red) 0%,#B3141A 100%);color:#fff;border-radius:8px;padding:22px 24px;display:flex;flex-direction:column;gap:6px}
+.hello h1{margin:0;font-size:24px}
+.hello p{margin:0;color:#FBD9DA;font-size:14px}
+.qs{display:flex;flex-wrap:wrap;gap:8px}
+.q{border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 12px;font-size:13px;color:var(--ink-2)}
+.q:hover{border-color:var(--red);color:var(--red)}
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.app{border:1px solid var(--line);border-radius:6px;background:#fff;padding:10px;text-align:left;display:flex;gap:8px;align-items:center;font-size:13px}
+.app[aria-pressed=true]{border-color:var(--red);background:var(--red-l)}
+.app .mi{width:30px;height:30px;font-size:12px}
+@media(max-width:1000px){.g21{grid-template-columns:minmax(0,1fr)}.portal{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px 8px}.grp,.side .ver{display:none}.nv{width:auto;white-space:nowrap;flex:none}.search,.ws{display:none}.me small{display:none}.login{grid-template-columns:minmax(0,1fr)}.lg-l .art{display:none}}
+@media(max-width:900px){.shell{align-content:start;grid-template-rows:auto 1fr}}
+@media(max-width:600px){.main{padding:12px 14px 32px}.g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g4 .kpi{padding:12px 14px}.g4 .kpi.hero{grid-column:1/-1}.kpi strong{font-size:24px}.ph h1{font-size:20px}.card{padding:14px}.portal{padding:14px 12px 32px}.hello{padding:16px 18px}.hello h1{font-size:20px}.msg{max-width:94%}.hb{grid-template-columns:minmax(0,1fr)}.logo span{display:none}.me b{display:none}}
+@media(prefers-reduced-motion:reduce){.track .o,.track .b,.tg::after{transition:none}}
+</style>
+</head>
+<body>
+<div id="root"><div style="max-width:560px;margin:15vh auto;padding:28px;background:#fff;border:1px solid #E3E5E9;border-radius:8px;font-size:15px;line-height:1.8">
+<div style="display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;margin-bottom:12px"><span style="width:30px;height:30px;border-radius:6px;background:#C8161D;color:#F7C35C;display:inline-grid;place-items:center;font-size:13px">AI</span>集团 AI 开发平台（演示）</div>
+<p style="margin:0 0 8px">当前窗口不支持运行交互页面，所以停在了这里。</p>
+<p style="margin:0;color:#646A73">请用浏览器打开本文件：<br>· 微信电脑版：点右上角「用浏览器打开」或「使用 Google Chrome 打开」<br>· 也可以把文件保存到电脑后，用 Chrome、Edge 或 Safari 打开<br>· 手机上请打开分享的网页链接</p>
+</div></div>
+<div id="modal"></div>
+<div id="toast" aria-live="polite"></div>
+<script>
+{
+/* ---------- 基础 ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const P = {
+  dash: 'M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z', cpu: 'M9 3v2M15 3v2M9 19v2M15 19v2M3 9h2M3 15h2M19 9h2M19 15h2M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM9 9h6v6H9z',
+  bill: 'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  code: 'M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14', jobs: 'M4 5h16v14H4zM10 9l5 3-5 3z', cube: 'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
+  bot: 'M12 3v3M6 8h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM9 13h.01M15 13h.01M9 17h6', flow: 'M4 4h6v6H4zM14 14h6v6h-6zM7 10v4a3 3 0 0 0 3 3h4',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', search: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM21 21l-5-5', bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+  swap: 'M4 8h14l-4-4M20 16H6l4 4', plus: 'M12 5v14M5 12h14', send: 'M4 12l16-8-6 16-2-7z', x: 'M6 6l12 12M18 6L6 18', help: 'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01',
+  db: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3', check: 'M5 12l5 5 9-10',
+  key: 'M14 10a4 4 0 1 0-3.5 4L4 20v-3h3v-3h3l.5-.5', down: 'M6 9l6 6 6-6', book: 'M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 21V5', log: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5', users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3'
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n] || ''}"/></svg>`;
+const tag = (t, c = '') => `<span class="tag ${c}">${t}</span>`;
+const st = (t, c) => `<span class="st" style="--c:${c}">${t}</span>`;
+const SC = { 运行中: '#2F5DA8', 排队中: '#E59A1C', 已完成: '#2E7D52', 失败: '#C8161D', 启动中: '#E59A1C', 已停止: '#9AA0A8', 已发布: '#2E7D52', 调试中: '#E59A1C', 草稿: '#9AA0A8' };
+const sts = t => st(t, SC[t] || '#9AA0A8');
+const tbl = (cols, rows, min = 640) => `<div class="scroll"><table style="min-width:${min}px"><thead><tr>${cols.map(c => `<th scope="col"${c.endsWith('|r') ? ' class="r"' : ''}>${c.replace('|r', '')}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td colspan="${cols.length}" style="text-align:center;color:var(--mute);padding:28px">暂无数据</td></tr>`}</tbody></table></div>`;
+const page = (crumb, title, sub, acts = '') => `<div class="crumb">${crumb.slice(0, -1).join(' / ')} / <b>${crumb[crumb.length - 1]}</b></div><div class="ph"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div><div class="acts">${acts}</div></div>`;
+const toast = t => { const d = document.createElement('div'); d.className = 'ts'; d.textContent = t; $('toast').append(d); setTimeout(() => d.remove(), 3200); };
+const $ = id => document.getElementById(id);
+
+/* ---------- 身份 ---------- */
+const ROLES = {
+  admin: { name: '李建国', av: '李', title: '集团数字化部 · 平台管理员', ws: '集团总部（全部租户）', home: 'dash', color: '#C8161D',
+    desc: '统一管算力、预算与风险，衡量 AI 投入产出。', see: ['运营驾驶舱', '算力资源池', '计量计费', 'AI 网关与审计'],
+    nav: [['运营总览', [['dash', '运营驾驶舱', 'dash']]], ['资源与租户', [['compute', '算力资源池', 'cpu'], ['billing', '计量计费', 'bill']]], ['安全治理', [['gateway', 'AI 网关与审计', 'shield']]]] },
+  algo: { name: '张晓雯', av: '张', title: '电力集团 · 算法工程师', ws: '电力集团 / 设备智能运维', home: 'ahome', color: '#12233F',
+    desc: '有卡、有数据、有工具，专注训练与调优模型。', see: ['我的工作台', '开发环境 Notebook', '训练任务', '模型仓库与服务'],
+    nav: [['工作台', [['ahome', '我的工作台', 'home']]], ['开发与训练', [['notebook', '开发环境', 'code'], ['jobs', '训练任务', 'jobs']]], ['模型', [['models', '模型仓库与服务', 'cube']]]] },
+  dev: { name: '王磊', av: '王', title: '装备制造 · 业务开发', ws: '装备制造 / 售后服务', home: 'agents', color: '#E59A1C',
+    desc: '低代码搭智能体，复用集团的知识库、Skill 和模板。', see: ['我的智能体', '编排调试', '模板与 Skill 市场'],
+    nav: [['智能体工场', [['agents', '我的智能体', 'bot'], ['builder', '编排调试', 'flow']]], ['资产市场', [['market', '模板与 Skill 市场', 'grid']]]] },
+  staff: { name: '陈芳', av: '陈', title: '化工板块 · 安全环保部员工', ws: '集团 AI 门户', home: 'portal', color: '#2F5DA8',
+    desc: '在门户和办公 IM 里直接用 AI 助手，不用懂技术。', see: ['AI 助手对话', '我的常用应用', '集团公告'], nav: [] }
+};
+
+/* ---------- 状态 ---------- */
+const S = { role: null, page: null, preempt: false, level: 1, diff: 0, jobTab: '全部', modelTab: 'plaza', auditTab: '全部', agentSel: 'a1',
+  nbs: [{ id: 'nb1', name: 'vib-feature-explore', img: 'PyTorch 2.5 · CUDA 12.4', spec: 'GPU 1 卡 · 80GB', st: '运行中', age: '3 天' }, { id: 'nb2', name: 'blade-cv-debug', img: 'PyTorch 2.5 · CUDA 12.4', spec: 'GPU 分片 1/4', st: '运行中', age: '6 小时' }, { id: 'nb3', name: 'ascend-port-test', img: 'MindSpore 2.4 · CANN 8.0', spec: '昇腾 1 卡', st: '已停止', age: '12 天' }],
+  services: [['svc-vib-predict', '振动预测 v1.8', 2, '42', '38 ms', '运行中'], ['svc-blade-defect', '叶片缺陷检测 v2.3', 4, '118', '64 ms', '运行中'], ['svc-qwen72b-ops', 'Qwen3-72B 集团增训版', 8, '9.6', '1.8 s', '运行中']],
+  agents: { a1: '已发布', a2: '已发布', a3: '调试中', a4: '草稿' },
+  bld: { name: '售后故障诊断助手', model: 'Qwen3-72B 集团增训版', prompt: '你是装备制造售后服务的故障诊断助手。先确认设备型号和故障现象，再按维修手册给出排查步骤；涉及高压、动火等作业时，提醒按安规办理工作票。回答用简洁的步骤列表，并标明引用的手册章节。', kb: { m: true, q: true, p: false }, tool: { wo: true, sp: false }, msgs: [] },
+  installed: {}, chat: [], app: 'safety' };
+try { const r = localStorage.getItem('aip-role'); if (r && ROLES[r]) { S.role = r; S.page = localStorage.getItem('aip-page') || ROLES[r].home; } } catch (e) {}
+
+/* ---------- 登录 / 身份选择 ---------- */
+const login = () => `<div class="login">
+  <section class="lg-l">
+    <div class="logo"><div class="mark">AI</div>集团 AI 开发平台</div>
+    <h1>集团建底座<br>子企业建场景</h1>
+    <p>算力集约、语料共享、模型统一纳管、智能体可运营。一个平台服务集团管理者、子企业 AI 团队、业务开发者和全体员工。</p>
+    <ul><li><i></i>统一身份：对接集团 SSO，按身份与租户展示不同功能</li><li><i></i>多租户隔离：网络、存储、数据、密钥按子企业隔离</li><li><i></i>全链路审计：所有模型与智能体调用经 AI 网关</li></ul>
+    <svg class="art" viewBox="0 0 400 150" aria-hidden="true" style="width:100%;max-width:440px">
+      ${[0, 1, 2, 3, 4].map(i => `<rect x="${20 + i * 8}" y="${110 - i * 22}" width="${360 - i * 16}" height="18" rx="2" fill="${['#1D3459', '#25406b', '#2d4c7d', '#A01218', '#C8161D'][i]}"/><text x="${32 + i * 8}" y="${123 - i * 22}" fill="${i > 2 ? '#fff' : '#B8C4D6'}" font-size="11">${['算力资源层', '数据语料层', '模型训推层', '智能体应用层', '门户服务层'][i]}</text>`).join('')}
+      <rect x="384" y="20" width="10" height="108" fill="#E59A1C"/><rect x="6" y="20" width="10" height="108" fill="#E59A1C"/>
+    </svg>
+  </section>
+  <section class="lg-r">
+    <div><h2>选择身份进入</h2><p style="margin:6px 0 0;color:var(--mute)">正式环境通过集团统一身份认证登录，系统按账号角色自动进入对应工作台。演示环境可任选一个身份体验。</p></div>
+    <div class="roles">${Object.entries(ROLES).map(([k, r]) => `<button class="role" data-act="role" data-id="${k}">
+      <span class="rh"><span class="av" style="background:${r.color};color:#fff">${r.av}</span><span><b>${r.name}</b><small>${r.title}</small></span></span>
+      <p>${r.desc}</p><span class="meta">${r.see.map(s => tag(s)).join('')}</span></button>`).join('')}</div>
+    <p style="margin:0;font-size:12px;color:var(--mute)">演示数据均为示例，不代表真实业务数据。</p>
+  </section></div>`;
+
+/* ---------- 外壳 ---------- */
+const topbar = r => `<header class="top">
+  <div class="logo"><div class="mark">AI</div><span>集团 AI 开发平台</span></div>
+  <div class="ws">${ic('users')}${r.ws}${ic('down')}</div>
+  <label class="search">${ic('search')}<input placeholder="${S.role === 'staff' ? '搜索应用、制度、公告' : '搜索模型、数据集、智能体、文档'}" aria-label="全局搜索" data-act="search"></label>
+  <div class="tb">
+    <button class="ib" aria-label="帮助文档" data-act="toast" data-id="帮助中心：演示环境未接入文档站">${ic('help')}</button>
+    <button class="ib" aria-label="消息通知" data-act="toast" data-id="你有 3 条未读通知">${ic('bell')}<span class="dot"></span></button>
+    <button class="me" data-act="logout" title="切换身份"><span class="av">${r.av}</span><span><b>${r.name}</b><small>${r.title}</small></span>${ic('swap')}</button>
+  </div></header>`;
+const sidebar = r => `<nav class="side" aria-label="功能菜单">${r.nav.map(([g, items]) => `<div class="grp">${g}</div>${items.map(([id, l, i]) => `<button class="nv" data-act="go" data-id="${id}"${S.page === id ? ' aria-current="page"' : ''}>${ic(i)}${l}</button>`).join('')}`).join('')}<div class="ver">平台版本 V2.6.0 · 私有化部署</div></nav>`;
+
+/* ---------- 管理员 ---------- */
+const UTIL = Array.from({ length: 30 }, (_, i) => Math.round(41 + i * 0.58 + Math.sin(i * 1.7) * 2.6 + (i % 7 === 5 || i % 7 === 6 ? -4 : 0)));
+const dash = () => page(['运营总览', '运营驾驶舱'], '运营驾驶舱', '全集团 18 家二级单位 · 数据截至 2026-12-10 24:00', `<button class="btn" data-act="toast" data-id="已复制驾驶舱链接">分享</button><button class="btn pri" data-act="toast" data-id="月度运营报告已生成，可在消息中心下载">生成月报</button>`) +
+  `<div class="g g4">
+    <div class="card kpi hero"><span>常态化运行 AI 场景（北极星）</span><strong class="num">23 <small>/ 年度目标 50</small></strong><em>本月新增 4 个 · 小模型 14 / 大模型 5 / 智能体 4</em></div>
+    <div class="card kpi"><span>GPU 平均利用率</span><strong class="num">58.2%</strong><em><b class="up">▲ 27.1</b> 个百分点（基线 31.1%）</em></div>
+    <div class="card kpi"><span>本月 Token 调用</span><strong class="num">38.6 <small>亿</small></strong><em><b class="up">▲ 18.4%</b> 环比 · 网关审计覆盖 100%</em></div>
+    <div class="card kpi"><span>在线智能体</span><strong class="num">312</strong><em>本月下线低效智能体 17 个</em></div>
+  </div>
+  <div class="g g21">
+    <div class="card"><h2>近 30 天 GPU 平均利用率 <small>金色虚线为第 1 年目标 60%</small></h2><div class="fig" data-chart="util"></div></div>
+    <div class="card"><h2>待处理事项 <small>4 条</small></h2>
+      ${[['t-red', '预算', '化工板块本月算力预算已用 92%，预计 12-24 超支', '10:12'], ['t-gold', '评测', '检修大模型 LoRA v0.4 未通过行业评测门禁（71.2 / 80）', '09:40'], ['t-red', '安全', '外部插件调用 3 次试图将敏感数据发往商业 API，已拦截', '昨天'], ['t-blue', '运维', '昇腾集群节点 nd-ascend-17 掉卡 1 张，任务已自动迁移', '昨天']]
+        .map(a => `<div class="alert">${tag(a[1], a[0])}<span style="flex:1">${a[2]}</span><time>${a[3]}</time></div>`).join('')}
+    </div>
+  </div>
+  <div class="card"><h2>二级单位运营排名 <small>按年化效益排序</small></h2>${tbl(['单位', '常态化场景|r', 'GPU 利用率|r', '本月费用|r', '年化效益|r', '代表场景'],
+    [['电力集团', 7, '66%', '182.6 万', '3,280 万', '汽轮机振动预测性维护'], ['新能源公司', 5, '61%', '88.4 万', '2,150 万', '风机叶片缺陷视觉巡检'], ['装备制造', 4, '57%', '121.9 万', '980 万', '焊缝缺陷自动判读'], ['化工板块', 3, '49%', '63.0 万', '760 万', '安全巡检记录整理'], ['集团研究院', 2, '72%', '152.3 万', '—', '行业大模型增训'], ['集团总部', 2, '35%', '18.2 万', '240 万', '制度与安规问答助手']]
+      .map(r => `<tr><td><b style="font-weight:500">${r[0]}</b></td><td class="r num">${r[1]}</td><td class="r num">${r[2]}</td><td class="r num">${r[3]}</td><td class="r num">${r[4]}</td><td>${r[5]}</td></tr>`), 720)}</div>`;
+
+const compute = () => {
+  const base = [['电力集团', 256, 220, 60], ['新能源公司', 192, 40, 0], ['装备制造', 160, 150, 48], ['化工板块', 128, 96, 0], ['集团研究院', 192, 180, 72], ['共享开发池', 96, 64, 0]];
+  const rows = base.map(([n, g, o, b]) => { if (S.preempt && n === '新能源公司') o = 172; if (S.preempt && n === '集团研究院') b = 34; return { n, g, o, b }; });
+  const used = rows.reduce((a, r) => a + r.o + r.b, 0), bor = rows.reduce((a, r) => a + r.b, 0), sc = 280;
+  return page(['资源与租户', '算力资源池'], '算力资源池', '英伟达 GPU 640 卡 + 昇腾 NPU 384 卡，统一纳管、按租户配额调度',
+    `<button class="btn" data-act="toast" data-id="扩容申请已提交至集团数字化部审批">申请扩容</button><button class="btn ${S.preempt ? '' : 'pri'}" data-act="preempt">${S.preempt ? '重置演示' : '模拟：新能源公司提交大训练任务'}</button>`) +
+  `<div class="g g4">
+    <div class="card kpi"><span>已分配</span><strong class="num">${Math.round(used / 1024 * 100)}%</strong><em>${used} / 1,024 卡</em></div>
+    <div class="card kpi"><span>超额借用中</span><strong class="num">${bor} <small>卡</small></strong><em>可被配额主人抢占回收</em></div>
+    <div class="card kpi"><span>空闲</span><strong class="num">${1024 - used} <small>卡</small></strong><em>夜间推理低峰自动让给训练</em></div>
+    <div class="card kpi"><span>排队任务</span><strong class="num">${S.preempt ? 0 : 3}</strong><em>平均等待 ${S.preempt ? '0' : '18'} 分钟</em></div>
+  </div>
+  <div class="card"><h2>租户配额与使用 <small>保底 + 借用 + 抢占</small></h2>
+    <div style="display:flex;flex-direction:column;gap:14px">${rows.map(r => `<div class="hb"><span>${r.n}</span><div class="track" role="img" aria-label="${r.n} 自用 ${r.o} 借用 ${r.b} 保障 ${r.g}"><div class="o" style="width:${r.o / sc * 100}%"></div><div class="b" style="width:${r.b / sc * 100}%"></div><div class="q" style="left:${r.g / sc * 100}%"></div></div><span class="num" style="color:var(--mute)">自用 ${r.o} · 借用 ${r.b} / 保障 ${r.g}</span></div>`).join('')}</div>
+    <div class="leg" style="margin-top:14px"><span><i style="background:var(--navy-2)"></i>配额内使用</span><span><i style="background:var(--gold)"></i>超额借用</span><span><i style="background:var(--red);width:2px;height:12px"></i>保障配额</span></div>
+  </div>
+  <div class="note">${S.preempt ? '新能源公司申请 132 卡：先使用 94 张空闲卡，再从集团研究院的借用卡中抢占回收 38 张。研究院被回收的蒸馏任务已保存检查点，资源空闲后自动续跑。新能源公司仍在保障配额内，无需审批。' : '当前 94 张卡空闲，电力集团、装备制造、集团研究院正在超额借用共 180 张。点击右上角“模拟”，查看配额主人要用卡时的调度过程。'}</div>
+  <div class="card"><h2>资源组</h2>${tbl(['资源组', '卡型', '节点|r', '卡数|r', '用途', '利用率|r', '状态'],
+    [['rg-train-a800', 'GPU 80GB', 48, 384, '训练', '71%', '运行中'], ['rg-infer-l20', 'GPU 48GB', 32, 256, '推理 / 开发', '52%', '运行中'], ['rg-ascend-910', '昇腾 NPU', 48, 384, '训练 / 推理', '47%', '运行中']]
+      .map(r => `<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td class="r num">${r[2]}</td><td class="r num">${r[3]}</td><td>${r[4]}</td><td class="r num">${r[5]}</td><td>${sts(r[6])}</td></tr>`), 680)}</div>`;
+};
+
+const BILL = [['电力集团', 46200, 12.4, 86, 2400000], ['新能源公司', 21800, 6.1, 54, 1100000], ['装备制造', 31500, 8.8, 40, 1500000], ['化工板块', 16900, 3.2, 22, 620000], ['集团研究院', 38700, 7.6, 120, 1900000], ['集团总部', 4100, 0.5, 6, 450000]];
+const amt = b => b[1] * 32 + b[2] * 100 * 3 + b[3] * 120;
+const billing = () => page(['资源与租户', '计量计费'], '计量计费', '2026 年 11 月账单 · 单价：GPU/NPU 卡时 ¥32、百万 Token ¥3、存储 ¥120/TB·月',
+  `<button class="btn" data-act="copybill">复制账单 CSV</button><button class="btn pri" data-act="toast" data-id="账单已推送至各子企业财务接口人">下发账单</button>`) +
+  `<div class="g g4">
+    <div class="card kpi"><span>本月总费用</span><strong class="num">¥${(BILL.reduce((a, b) => a + amt(b), 0) / 1e4).toFixed(1)} <small>万</small></strong><em>按用量分摊至 6 个租户</em></div>
+    <div class="card kpi"><span>卡时</span><strong class="num">${BILL.reduce((a, b) => a + b[1], 0).toLocaleString()}</strong><em>同口径自建估算贵 34%</em></div>
+    <div class="card kpi"><span>Token</span><strong class="num">${BILL.reduce((a, b) => a + b[2], 0).toFixed(1)} <small>亿</small></strong><em>其中商业 API 占 21%</em></div>
+    <div class="card kpi"><span>预算预警</span><strong class="num">1 <small>家</small></strong><em>化工板块 92%</em></div>
+  </div>
+  <div class="card"><h2>按租户分摊</h2>${tbl(['租户', '卡时|r', 'Token（亿）|r', '存储（TB）|r', '费用|r', '预算使用', ''],
+    BILL.map(b => { const a = amt(b), p = Math.round(a / b[4] * 100); return `<tr><td>${b[0]}</td><td class="r num">${b[1].toLocaleString()}</td><td class="r num">${b[2]}</td><td class="r num">${b[3]}</td><td class="r num">¥${(a / 1e4).toFixed(1)} 万</td><td><div style="display:flex;align-items:center;gap:8px"><div class="prog" style="flex:1"><i style="width:${Math.min(p, 100)}%;background:${p >= 90 ? 'var(--red)' : p >= 80 ? 'var(--gold)' : 'var(--navy-2)'}"></i></div><span class="num">${p}%</span></div></td><td>${p >= 90 ? tag('预警', 't-red') : ''}</td></tr>`; }), 760)}</div>`;
+
+const routeOf = () => {
+  if (S.level === 3) return ['Qwen3-72B 集团增训版', '私有化 · 集团机房', '核心数据只走私有化模型，调用正文不留存，只记元数据。', '¥0.021'];
+  if (S.level === 2) return ['DeepSeek-V3 私有化', '私有化 · 昇腾集群', '敏感数据不出集团网络，商业 API 对此请求不可见。', '¥0.018'];
+  if (S.diff === 0) return ['Qwen3-8B', '私有化 · 共享推理池', '简单任务走小参数模型，成本约为商业 API 的十分之一。', '¥0.002'];
+  return ['商业大模型 A', '经网关出网 · 已脱敏', S.level === 0 ? '公开数据的复杂任务，选效果最好的模型。' : '内部数据先脱敏再出网，复杂任务选效果最好的模型。', '¥0.035'];
+};
+const AUDIT = [['10:42:18', '安规问答助手', '化工板块', '公开', 'Qwen3-8B', '放行'], ['10:41:55', '检修报告生成', '电力集团', '内部', '商业大模型 A', '脱敏'], ['10:41:07', '工艺参数分析', '化工板块', '核心', 'Qwen3-72B 集团增训版', '放行'], ['10:40:31', '外部插件 web-search', '装备制造', '敏感', '—', '拦截'], ['10:39:12', '售后故障诊断助手', '装备制造', '内部', 'Qwen3-72B 集团增训版', '放行'], ['10:38:47', '合同条款审查', '集团总部', '敏感', '—', '拦截'], ['10:37:02', '客服工单分派', '新能源公司', '内部', 'Qwen3-8B', '脱敏']];
+const gateway = () => {
+  const r = routeOf(), L = ['公开', '内部', '敏感', '核心'], D = ['简单（问答、摘要）', '复杂（推理、长文生成）'];
+  const res = { 放行: 't-ok', 脱敏: 't-gold', 拦截: 't-red' };
+  const rows = AUDIT.filter(a => S.auditTab === '全部' || a[5] === S.auditTab).map(a => `<tr><td class="num">${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td><td>${a[4]}</td><td>${tag(a[5], res[a[5]])}</td></tr>`);
+  return page(['安全治理', 'AI 网关与审计'], 'AI 网关与审计', '所有模型与智能体调用统一鉴权、限流、路由、计量，并经过内容安全护栏', `<button class="btn" data-act="toast" data-id="算法备案材料已打包，可在消息中心下载">导出备案材料</button>`) +
+  `<div class="card"><h2>模型路由策略试算 <small>按数据密级与任务难度自动选模型</small></h2>
+    <div class="g" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+      <div class="form">
+        <div class="fl"><span>请求中的数据密级</span><div class="acts">${L.map((l, i) => `<button class="opt" style="padding:6px 14px" aria-pressed="${S.level === i}" data-act="level" data-id="${i}">${l}</button>`).join('')}</div></div>
+        <div class="fl"><span>任务难度</span><div class="acts">${D.map((l, i) => `<button class="opt" style="padding:6px 14px" aria-pressed="${S.diff === i}" data-act="diff" data-id="${i}">${l}</button>`).join('')}</div></div>
+        <div style="font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px"><span>✓ 鉴权：智能体身份 + 租户 + 项目</span><span>✓ 输入护栏：敏感信息识别、提示词注入检测</span><span>✓ 计量：按 Token 记入租户账单</span></div>
+      </div>
+      <div style="background:var(--navy);color:#fff;border-radius:6px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;justify-content:center">
+        <span style="font-size:12px;color:#9fb0c9">路由结果</span><strong style="font-size:22px">${r[0]}</strong>${tag(r[1], 't-gold')}<span style="font-size:13px;color:#D5DCE8">${r[2]}</span><span class="num" style="color:#F7C35C">单次约 ${r[3]}</span>
+      </div>
+    </div></div>
+  <div class="card"><h2>调用审计日志 <small>今日 1,284,302 次调用</small></h2>
+    <div class="tabs" role="tablist">${['全部', '放行', '脱敏', '拦截'].map(t => `<button class="tab" role="tab" aria-selected="${S.auditTab === t}" data-act="audit" data-id="${t}">${t}</button>`).join('')}</div>
+    ${tbl(['时间', '调用方', '租户', '密级', '路由到', '护栏结果'], rows, 700)}</div>`;
+};
+
+/* ---------- 算法工程师 ---------- */
+const JOBS = [['ft-qwen72b-jianxiu-0412', 'LoRA 微调 · Qwen3-72B', '运行中', 68, '8 × GPU 80GB', '高', '05:42:10', ''], ['train-vib-predict-v19', '时序预测 · 振动特征', '运行中', 91, '2 × GPU 80GB', '中', '01:12:33', ''], ['distill-7b-from-72b', '蒸馏 · 72B → 7B', '运行中', 23, '16 × 昇腾', '低', '03:05:47', '借用卡'], ['pretrain-ops-corpus-c3', '增量预训练 · 运维语料', '排队中', 0, '32 × 昇腾', '中', '—', '等待配额'], ['dpo-report-gen-02', 'DPO 对齐 · 报告生成', '已完成', 100, '8 × GPU 80GB', '中', '09:18:02', ''], ['cv-blade-defect-v24', '目标检测 · 叶片缺陷', '失败', 37, '4 × GPU 80GB', '低', '00:48:11', 'OOM']];
+const ahome = () => page(['工作台', '我的工作台'], '下午好，张晓雯', '电力集团 / 设备智能运维 · 项目成员 9 人',
+  `<button class="btn" data-act="go" data-id="notebook">${ic('code')}新建开发环境</button><button class="btn pri" data-act="newjob">${ic('plus')}创建训练任务</button>`) +
+  `<div class="g g4">
+    <div class="card kpi"><span>项目算力配额</span><strong class="num">52 <small>/ 64 卡</small></strong><div class="prog" style="margin-top:6px"><i style="width:81%;background:var(--red)"></i></div><em>含集团池借用 8 卡</em></div>
+    <div class="card kpi"><span>运行中任务</span><strong class="num">3</strong><em>1 个排队 · 1 个失败待处理</em></div>
+    <div class="card kpi"><span>可用数据集</span><strong class="num">12</strong><em>其中 3 个来自兄弟单位共享</em></div>
+    <div class="card kpi"><span>在线服务</span><strong class="num">${S.services.length}</strong><em>本月调用 412 万次</em></div>
+  </div>
+  <div class="g g21">
+    <div class="card"><h2>最近的训练任务 <button class="btn link" data-act="go" data-id="jobs">查看全部</button></h2>
+      ${tbl(['任务', '状态', '进度', '资源'], JOBS.slice(0, 4).map(j => `<tr><td><span class="mono">${j[0]}</span><small style="display:block;color:var(--mute)">${j[1]}</small></td><td>${sts(j[2])}</td><td><div class="prog"><i style="width:${j[3]}%"></i></div></td><td>${j[4]}</td></tr>`), 520)}</div>
+    <div class="card"><h2>待办</h2>
+      ${[['t-red', '失败', 'cv-blade-defect-v24 显存溢出，建议改用 GPU 分片 + 梯度累积'], ['t-gold', '评测', '检修大模型 LoRA v0.4 未过门禁，差 8.8 分'], ['t-blue', '共享', '新能源公司同意你申请的「风机叶片缺陷图像 v3」'], ['t-blue', '配额', '借用的 8 卡可能在 18:00 后被回收']]
+        .map(a => `<div class="alert">${tag(a[1], a[0])}<span style="flex:1">${a[2]}</span></div>`).join('')}</div>
+  </div>
+  <div class="card"><h2>我的数据集 <small>来自集团语料中心，按密级授权</small></h2>${tbl(['数据集', '来源', '密级', '规模|r', '版本', '最近被用于'],
+    [['汽轮机振动时序 2019–2026', '电力集团', '敏感', '4.2 TB', 'v7', 'train-vib-predict-v19'], ['设备检修工单 SFT 集', '装备制造（共享）', '内部', '9.4 万条', 'v3', 'ft-qwen72b-jianxiu-0412'], ['风机叶片缺陷图像 v3', '新能源公司（共享）', '内部', '18.6 万张', 'v3', 'cv-blade-defect-v24']]
+      .map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${tag(r[2], r[2] === '敏感' ? 't-red' : '')}</td><td class="r num">${r[3]}</td><td class="num">${r[4]}</td><td class="mono">${r[5]}</td></tr>`), 720)}</div>`;
+
+const notebook = () => page(['开发与训练', '开发环境'], '开发环境', '基于 JupyterLab / VS Code 的云端开发环境，挂载项目数据集与代码仓库，分钟级启动',
+  `<button class="btn pri" data-act="newnb">${ic('plus')}创建实例</button>`) +
+  `<div class="note">项目配额剩余 12 卡。开发调试推荐使用 GPU 分片（1/4、1/2 卡），一张卡可同时服务 4 个调试任务。</div>
+  <div class="card">${tbl(['实例名称', '镜像', '规格', '状态', '运行时长', '操作'],
+    S.nbs.map(n => `<tr><td class="mono">${esc(n.name)}</td><td>${esc(n.img)}</td><td>${esc(n.spec)}</td><td>${sts(n.st)}</td><td>${n.age}</td><td><button class="btn link" data-act="nbopen" data-id="${n.id}"${n.st !== '运行中' ? ' disabled' : ''}>打开</button><button class="btn link" data-act="nbtoggle" data-id="${n.id}">${n.st === '已停止' ? '启动' : '停止'}</button></td></tr>`), 760)}</div>`;
+
+const jobs = () => {
+  const tabs = ['全部', '运行中', '排队中', '已完成', '失败'];
+  const rows = JOBS.filter(j => S.jobTab === '全部' || j[2] === S.jobTab).map((j, i) => `<tr><td><span class="mono">${j[0]}</span><small style="display:block;color:var(--mute)">${j[1]}</small></td><td>${sts(j[2])}${j[7] ? ' ' + tag(j[7], j[7] === 'OOM' ? 't-red' : 't-gold') : ''}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="prog" style="flex:1"><i style="width:${j[3]}%;background:${j[2] === '失败' ? 'var(--red)' : j[2] === '已完成' ? 'var(--ok)' : 'var(--blue)'}"></i></div><span class="num">${j[3]}%</span></div></td><td>${j[4]}</td><td>${j[5]}</td><td class="num">${j[6]}</td><td><button class="btn link" data-act="log" data-id="${j[0]}">日志</button></td></tr>`);
+  return page(['开发与训练', '训练任务'], '训练任务', '支持单机多卡、多机多卡分布式训练，被抢占的任务从检查点自动续跑', `<button class="btn pri" data-act="newjob">${ic('plus')}创建训练任务</button>`) +
+  `<div class="card"><div class="tabs" role="tablist">${tabs.map(t => `<button class="tab" role="tab" aria-selected="${S.jobTab === t}" data-act="jobtab" data-id="${t}">${t}（${t === '全部' ? JOBS.length : JOBS.filter(j => j[2] === t).length}）</button>`).join('')}</div>
+  ${tbl(['任务', '状态', '进度', '资源', '优先级', '运行时长|r', '操作'], rows, 860)}</div>`;
+};
+
+const MODELS = [['Q', '#C8161D', 'Qwen3-72B 集团增训版', '基于开源 Qwen3 用集团 1.2T Token 行业语料增训，擅长电力、化工、装备领域问答与报告。', ['自研增训', '私有化', '128K'], '86.4', 1],
+  ['D', '#12233F', 'DeepSeek-V3 私有化', '开源 MoE 大模型，部署在昇腾集群，适合推理和代码类任务，处理敏感数据。', ['开源', '昇腾', '64K'], '84.9', 1],
+  ['Q', '#2F5DA8', 'Qwen3-8B', '轻量开源模型，网关将简单问答、摘要路由到这里，成本最低。', ['开源', '私有化', '32K'], '72.5', 1],
+  ['A', '#E59A1C', '商业大模型 A', '外部商业 API，经 AI 网关统一调用、统一计费，只接收脱敏后的公开或内部数据。', ['商业 API', '经网关'], '89.1', 1],
+  ['CV', '#2E7D52', '叶片缺陷检测 v2.3', '风机叶片表面裂纹、腐蚀、雷击损伤检测，部署在风场边缘网关。', ['自研小模型', '视觉', '边缘'], 'mAP 0.91', 1],
+  ['L', '#646A73', '检修大模型 LoRA v0.4', '基于检修工单 SFT 集微调，用于生成检修报告。行业评测未达门禁 80 分。', ['微调', '待发布'], '71.2', 0]];
+const models = () => page(['模型', '模型仓库与服务'], '模型仓库与服务', '开源、商业、自研大小模型统一注册；上线前必须通过评测门禁（通用基准 + 集团行业评测集 + 裁判模型）', '') +
+  `<div class="card"><div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="${S.modelTab === 'plaza'}" data-act="mtab" data-id="plaza">模型广场（${MODELS.length}）</button><button class="tab" role="tab" aria-selected="${S.modelTab === 'svc'}" data-act="mtab" data-id="svc">我的在线服务（${S.services.length}）</button></div>
+  ${S.modelTab === 'plaza' ? `<div class="g g3">${MODELS.map((m, i) => `<div class="card mc"><div class="hd"><div class="mi" style="background:${m[1]}">${m[0]}</div><div><h3>${m[2]}</h3><div class="meta" style="margin-top:4px">${m[4].map(t => tag(t)).join('')}</div></div></div><p>${m[3]}</p>
+    <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--mute)">行业评测</span><span><b class="num">${m[5]}</b> ${m[6] ? tag('已过门禁', 't-ok') : tag('未过门禁', 't-red')}</span></div>
+    <div class="ft"><button class="btn sm" data-act="toast" data-id="已打开 ${m[2]} 在线体验">体验</button><button class="btn sm" data-act="toast" data-id="已为 ${m[2]} 发起评测任务，预计 40 分钟">发起评测</button><button class="btn sm pri" data-act="deploy" data-id="${i}"${m[6] ? '' : ' disabled title="未通过评测门禁，不能部署"'}>部署</button></div></div>`).join('')}</div>`
+  : tbl(['服务名', '模型', '实例|r', 'QPS|r', 'P99 延迟|r', '状态', '调用地址'], S.services.map(s => `<tr><td class="mono">${s[0]}</td><td>${s[1]}</td><td class="r num">${s[2]}</td><td class="r num">${s[3]}</td><td class="r num">${s[4]}</td><td>${sts(s[5])}</td><td class="mono">https://ai-gw.group.local/v1/${s[0]}</td></tr>`), 860)}</div>`;
+
+/* ---------- 业务开发者 ---------- */
+const AGS = [['a1', '售后故障诊断助手', '按维修手册给出排查步骤，可查询工单系统', ['门户', '企业微信'], '2.3 万', '87%'], ['a2', '备件查询助手', '按设备型号查询备件编码、库存和替代件', ['门户', 'API'], '1.1 万', '92%'], ['a3', '质保政策问答', '回答客户关于质保期、保修范围的问题', [], '—', '—'], ['a4', '维修工单摘要', '把长工单整理为三段式摘要，推送给班组长', [], '—', '—']];
+const agents = () => page(['智能体工场', '我的智能体'], '我的智能体', '装备制造 / 售后服务空间 · 低代码搭建，可复用集团知识库、Skill 与 MCP 工具',
+  `<button class="btn" data-act="go" data-id="market">${ic('grid')}从模板创建</button><button class="btn pri" data-act="newagent">${ic('plus')}新建智能体</button>`) +
+  `<div class="g g4">
+    <div class="card kpi"><span>已发布智能体</span><strong class="num">${Object.values(S.agents).filter(s => s === '已发布').length}</strong><em>空间内共 ${Object.keys(S.agents).length} 个</em></div>
+    <div class="card kpi"><span>本月调用</span><strong class="num">3.4 <small>万次</small></strong><em><b class="up">▲ 22%</b> 环比</em></div>
+    <div class="card kpi"><span>平均解决率</span><strong class="num">89%</strong><em>差评已回流评测集 46 条</em></div>
+    <div class="card kpi"><span>本月成本</span><strong class="num">¥2,184</strong><em>网关按 Token 计入本空间</em></div>
+  </div>
+  <div class="g g3">${AGS.map(a => { const s = S.agents[a[0]]; return `<div class="card mc"><div class="hd"><div class="mi" style="background:${s === '已发布' ? 'var(--red)' : 'var(--mute)'}">${ic('bot')}</div><div style="flex:1"><h3>${a[1]}</h3><div style="margin-top:2px">${sts(s)}</div></div></div><p>${a[2]}</p>
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mute)"><span>月调用 <b class="num" style="color:var(--ink)">${a[4]}</b></span><span>解决率 <b class="num" style="color:var(--ink)">${a[5]}</b></span></div>
+    <div class="meta">${(a[3].length ? a[3] : ['未发布']).map(t => tag(t, a[3].length ? 't-blue' : '')).join('')}</div>
+    <div class="ft"><button class="btn sm" data-act="edit" data-id="${a[0]}">编排调试</button>${s === '已发布' ? `<button class="btn sm" data-act="toast" data-id="已打开 ${a[1]} 的运营看板">运营数据</button>` : `<button class="btn sm pri" data-act="publish" data-id="${a[0]}">发布</button>`}</div></div>`; }).join('')}</div>`;
+
+const KBS = { m: ['售后维修手册 2026 版', '1,284 篇 · 装备制造'], q: ['集团质保政策', '86 篇 · 集团总部共享'], p: ['产品技术参数库', '3,412 条 · 装备制造'] };
+const TOOLS = { wo: ['工单系统查询', 'MCP · 只读'], sp: ['备件库存查询', 'API · 只读'] };
+const builder = () => {
+  const b = S.bld;
+  return page(['智能体工场', '编排调试'], esc(b.name), '修改配置后可直接在右侧调试，确认无误再发布',
+    `<button class="btn" data-act="toast" data-id="已保存为草稿">保存</button><button class="btn pri" data-act="publish" data-id="${S.agentSel}">发布</button>`) +
+  `<div class="g" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));align-items:start">
+    <div class="card form">
+      <label class="fl"><span>智能体名称 <b>*</b></span><input class="in" id="b-name" value="${esc(b.name)}" data-act="bname"></label>
+      <label class="fl"><span>模型（经 AI 网关）</span><select class="in" id="b-model" data-act="bmodel">${['Qwen3-72B 集团增训版', 'DeepSeek-V3 私有化', 'Qwen3-8B', '自动路由（按密级与难度）'].map(m => `<option${m === b.model ? ' selected' : ''}>${m}</option>`).join('')}</select></label>
+      <label class="fl"><span>角色与指令</span><textarea class="in" id="b-prompt" rows="5" data-act="bprompt">${esc(b.prompt)}</textarea></label>
+      <div class="fl"><span>知识库</span><div>${Object.entries(KBS).map(([k, v]) => `<div class="sw"><span>${v[0]}<small>${v[1]}</small></span><button class="tg" role="switch" aria-label="${v[0]}" aria-checked="${b.kb[k]}" data-act="kb" data-id="${k}"></button></div>`).join('')}</div></div>
+      <div class="fl"><span>工具</span><div>${Object.entries(TOOLS).map(([k, v]) => `<div class="sw"><span>${v[0]}<small>${v[1]}</small></span><button class="tg" role="switch" aria-label="${v[0]}" aria-checked="${b.tool[k]}" data-act="tool" data-id="${k}"></button></div>`).join('')}</div></div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px;min-height:520px">
+      <h2 style="margin:0">调试预览 <button class="btn link" data-act="bclear">清空对话</button></h2>
+      <div class="chat" id="bchat" style="flex:1;background:var(--bg);border-radius:6px;padding:12px;min-height:300px">${b.msgs.length ? b.msgs.map(m => `<div class="msg ${m.r}">${esc(m.t)}${m.s ? `<span class="src">${esc(m.s)}</span>` : ''}</div>`).join('') : `<p style="margin:auto;color:var(--mute);font-size:13px;text-align:center">试着问：<br>“XG-300 液压站压力上不去怎么排查？”<br>“工单 WO-20261208-117 现在什么状态？”</p>`}</div>
+      <div class="qs">${['XG-300 液压站压力上不去怎么排查？', '工单 WO-20261208-117 现在什么状态？', '密封圈 SK-45 还有库存吗？'].map(q => `<button class="q" data-act="bask" data-id="${q}">${q}</button>`).join('')}</div>
+      <form class="cin" data-form="bchat"><textarea class="in" id="b-in" rows="1" placeholder="输入问题，回车发送" aria-label="调试问题"></textarea><button class="btn pri" style="height:44px" aria-label="发送">${ic('send')}</button></form>
+    </div></div>`;
+};
+const botReply = q => {
+  const b = S.bld;
+  if (/工单|WO-/.test(q)) return b.tool.wo ? ['工单 WO-20261208-117：XG-300 液压站压力异常，当前状态「维修中」，处理人赵工，预计 12-12 完成。已更换溢流阀，待试压。', '调用工具：工单系统查询（MCP，只读）'] : ['我没有工单系统的访问权限。请在左侧开启「工单系统查询」工具后再试。', ''];
+  if (/库存|备件|SK-/.test(q)) return b.tool.sp ? ['密封圈 SK-45：沈阳中心库 126 件，武汉中心库 38 件。替代件 SK-45A 可通用。', '调用工具：备件库存查询（API，只读）'] : ['我目前无法查询备件库存。请开启「备件库存查询」工具，或联系备件管理员。', ''];
+  if (b.kb.m) return ['XG-300 液压站压力上不去，按以下顺序排查：\n1. 检查油箱液位和油温（正常 35–55℃）；\n2. 检查溢流阀设定值是否被调低，必要时重新整定至 16 MPa；\n3. 检查液压泵出口压力，判断泵是否内泄；\n4. 检查主油路电磁换向阀是否卡滞。\n涉及带压拆卸时，须先泄压并办理工作票。', '引用：售后维修手册 2026 版 · 第 7.3 节「液压站压力异常」'];
+  return ['未挂载维修手册，以下为通用建议：检查油位、溢流阀设定和泵的工作状态。建议在左侧开启「售后维修手册」知识库以获得准确步骤。', '未引用知识库'];
+};
+
+const MARKET = [['tpl1', '模板', '设备故障诊断助手', '电力集团', '知识库 + 工单查询的诊断模板', 46, 4.8], ['tpl2', '模板', '制度与安规问答', '集团总部', '带引用出处的制度问答模板', 112, 4.9], ['sk1', 'Skill', '检修报告三段式摘要', '电力集团', '把长工单整理为现象 / 原因 / 处理', 38, 4.6], ['sk2', 'Skill', '合同风险条款识别', '集团法务部', '识别付款、违约、保密等 12 类风险条款', 27, 4.5], ['mcp1', 'MCP 工具', 'ERP 物料查询', '集团信息中心', '只读查询物料编码与库存', 64, 4.7], ['mcp2', 'MCP 工具', 'OA 公文检索', '集团信息中心', '按发文号、标题检索集团公文', 51, 4.6]];
+const market = () => page(['资产市场', '模板与 Skill 市场'], '模板与 Skill 市场', '兄弟单位上架的智能体模板、Skill 和 MCP 工具，申请即可复用，权限沿用集团资产目录', '') +
+  `<div class="g g3">${MARKET.map(m => `<div class="card mc"><div class="hd"><div class="mi" style="background:${m[1] === '模板' ? 'var(--red)' : m[1] === 'Skill' ? 'var(--gold)' : 'var(--navy)'}">${m[1] === '模板' ? ic('bot') : m[1] === 'Skill' ? ic('flow') : ic('key')}</div><div><h3>${m[2]}</h3><div class="meta" style="margin-top:4px">${tag(m[1])}${tag(m[3], 't-blue')}</div></div></div><p>${m[4]}</p>
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mute)"><span>被复用 <b class="num" style="color:var(--ink)">${m[5] + (S.installed[m[0]] ? 1 : 0)}</b> 次</span><span>评分 <b class="num" style="color:var(--gold-d)">${m[6]}</b></span></div>
+    <div class="ft">${S.installed[m[0]] ? `<button class="btn sm" disabled>${ic('check')}已添加到空间</button>` : `<button class="btn sm pri" data-act="install" data-id="${m[0]}">复用到我的空间</button>`}</div></div>`).join('')}</div>`;
+
+/* ---------- 一线员工门户 ---------- */
+const APPS = { safety: ['安', '#C8161D', '安规与制度问答'], travel: ['差', '#E59A1C', '差旅报销助手'], doc: ['文', '#12233F', '公文写作'], meet: ['会', '#2F5DA8', '会议纪要'], hse: ['巡', '#2E7D52', '巡检记录整理'], it: ['IT', '#646A73', 'IT 服务台'] };
+const portalAnswer = q => {
+  if (/动火|受限空间|作业票|安全/.test(q)) return ['动火作业需办理一级或二级动火作业票：\n1. 作业前 30 分钟内进行可燃气体检测，浓度低于爆炸下限的 10%；\n2. 现场配备灭火器材并设专人监火；\n3. 作业票有效期不超过 8 小时，超时需重新办理。\n特级动火须报公司分管领导审批。', '来源：《集团危险作业安全管理规定》第 4.2 条 · 2026 年修订'];
+  if (/差旅|报销|住宿|出差/.test(q)) return ['普通员工出差住宿标准：直辖市及省会城市每晚 500 元以内，其他城市 380 元以内。报销需在返回后 15 个工作日内提交，附发票和行程单。', '来源：《集团差旅费管理办法》第三章'];
+  if (/纪要|会议/.test(q)) return ['把会议录音或文字粘贴给我，我会整理成「议题 / 结论 / 待办（负责人、截止日期）」三段式纪要。', '应用：会议纪要'];
+  if (/密码|VPN|电脑|打印/.test(q)) return ['VPN 无法连接时，请先确认已安装集团安全客户端 6.2 以上版本；仍无法连接，可在 IT 服务台提交工单，平均 30 分钟响应。', '应用：IT 服务台'];
+  return ['我是集团 AI 助手，可以回答制度、安规、差旅等问题，也能帮你写公文、整理纪要。你可以换个问法，或从右侧选择专门的应用。', ''];
+};
+const portal = () => `<div class="portal">
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="hello"><h1>陈芳，下午好</h1><p>集团 AI 助手由私有化模型提供服务，内部数据不出集团网络。当前应用：${APPS[S.app][2]}</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px;min-height:440px">
+      <div class="chat" id="pchat" style="flex:1;min-height:260px">${S.chat.length ? S.chat.map(m => `<div class="msg ${m.r}">${esc(m.t)}${m.s ? `<span class="src">${esc(m.s)}</span>` : ''}</div>`).join('') : `<div style="margin:auto;text-align:center;color:var(--mute)"><div class="mi" style="background:var(--red);margin:0 auto 8px;width:48px;height:48px">${ic('bot')}</div>有问题，问集团 AI 助手</div>`}</div>
+      <div class="qs">${['动火作业要办什么手续？', '出差到省会城市住宿标准是多少？', '帮我整理今天的安全例会纪要', 'VPN 连不上怎么办？'].map(q => `<button class="q" data-act="pask" data-id="${q}">${q}</button>`).join('')}</div>
+      <form class="cin" data-form="pchat"><textarea class="in" id="p-in" rows="1" placeholder="输入问题，回车发送" aria-label="向 AI 助手提问"></textarea><button class="btn pri" style="height:44px" aria-label="发送">${ic('send')}</button></form>
+    </div>
+  </div>
+  <aside style="display:flex;flex-direction:column;gap:16px">
+    <div class="card"><h2>我的常用应用</h2><div class="apps">${Object.entries(APPS).map(([k, a]) => `<button class="app" aria-pressed="${S.app === k}" data-act="app" data-id="${k}"><span class="mi" style="background:${a[1]}">${a[0]}</span>${a[2]}</button>`).join('')}</div></div>
+    <div class="card"><h2>也可以在这些地方用</h2><div class="meta">${['企业微信', '钉钉', '飞书', 'OA 系统'].map(t => tag(t, 't-blue')).join('')}</div></div>
+    <div class="card"><h2>集团公告</h2>${[['12-10', '安规问答助手已更新 2026 年修订版制度'], ['12-05', '新增「巡检记录整理」应用，化工板块先行试用'], ['11-28', 'AI 助手使用规范：请勿输入核心涉密信息']].map(n => `<div class="alert"><time>${n[0]}</time><span>${n[1]}</span></div>`).join('')}</div>
+  </aside></div>`;
+
+/* ---------- 弹窗 ---------- */
+const dlg = (title, body, foot) => { $('modal').innerHTML = `<div class="mask" data-act="close"><div class="dlg" role="dialog" aria-modal="true" aria-label="${title}"><header><h3>${title}</h3><button class="ib" style="color:var(--mute)" aria-label="关闭" data-act="close">${ic('x')}</button></header><div class="bd">${body}</div><footer>${foot}</footer></div></div>`; const f = $('modal').querySelector('input,select,textarea,button.opt'); if (f) f.focus(); };
+const close = () => { $('modal').innerHTML = ''; };
+let nbSpec = 1;
+const nbDialog = () => dlg('创建开发环境', `<div class="form">
+  <label class="fl"><span>实例名称 <b>*</b></span><input class="in" id="nb-name" value="vib-anomaly-${Math.floor(Math.random() * 900 + 100)}" maxlength="40"></label>
+  <label class="fl"><span>镜像</span><select class="in" id="nb-img"><option>PyTorch 2.5 · CUDA 12.4</option><option>MindSpore 2.4 · CANN 8.0</option><option>TensorFlow 2.17 · CUDA 12.4</option><option>集团 LLM 微调镜像 v3（LLaMA-Factory）</option></select></label>
+  <div class="fl"><span>资源规格（项目剩余 12 卡）</span><div class="opts">${[['GPU 分片 1/4', '20GB 显存 · 适合调试'], ['GPU 1 卡 · 80GB', '单卡训练与推理'], ['昇腾 1 卡', '国产卡适配验证'], ['CPU 16 核 64GB', '数据处理']].map((o, i) => `<button type="button" class="opt" aria-pressed="${nbSpec === i}" data-act="nbspec" data-id="${i}"><b>${o[0]}</b><small>${o[1]}</small></button>`).join('')}</div></div>
+  <div class="fl"><span>挂载数据集</span><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked> 汽轮机振动时序 2019–2026（敏感，只读）</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox"> 设备检修工单 SFT 集（内部，只读）</label></div>
+  </div>`, `<button class="btn" data-act="close">取消</button><button class="btn pri" data-act="nbcreate">创建</button>`);
+
+/* ---------- 渲染 ---------- */
+const PAGES = { dash, compute, billing, gateway, ahome, notebook, jobs, models, agents, builder, market, portal };
+let ro = null;
+const drawUtil = el => {
+  const W = el.clientWidth, H = el.clientHeight, m = { l: 36, r: 16, t: 12, b: 26 };
+  const x = i => m.l + i / 29 * (W - m.l - m.r), y = v => m.t + (1 - (v - 30) / 40) * (H - m.t - m.b);
+  const pts = UTIL.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const ticks = [30, 40, 50, 60, 70].map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#E3E5E9"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join('');
+  const xt = [0, 7, 14, 21, 29].filter((_, k) => W > 520 || k % 2 === 0).map(i => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${11 + i > 30 ? '12-' + String(i - 19).padStart(2, '0') : '11-' + (11 + i)}</text>`).join('');
+  const last = UTIL[29];
+  el.innerHTML = `<svg role="img" aria-label="近 30 天 GPU 平均利用率，从 ${UTIL[0]}% 升至 ${last}%">${ticks}${xt}
+    <line x1="${m.l}" x2="${W - m.r}" y1="${y(60)}" y2="${y(60)}" stroke="#E59A1C" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <polygon points="${m.l},${y(30)} ${pts} ${x(29)},${y(30)}" fill="#C8161D" opacity=".08"/>
+    <polyline points="${pts}" fill="none" stroke="#C8161D" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="${x(29)}" cy="${y(last)}" r="4" fill="#C8161D"/><text x="${x(29) - 8}" y="${y(last) - 10}" text-anchor="end" style="fill:#1F2329;font-weight:600">${last}%</text></svg>`;
+};
+const render = () => {
+  if (ro) { ro.disconnect(); ro = null; }
+  if (!S.role) { $('root').innerHTML = login(); return; }
+  const r = ROLES[S.role];
+  if (!PAGES[S.page] || (S.role !== 'staff' && !r.nav.some(g => g[1].some(i => i[0] === S.page)))) S.page = r.home;
+  $('root').innerHTML = topbar(r) + (S.role === 'staff' ? portal() : `<div class="shell">${sidebar(r)}<main class="main" id="main">${PAGES[S.page]()}</main></div>`);
+  const f = document.querySelector('[data-chart=util]');
+  if (f) { ro = new ResizeObserver(() => drawUtil(f)); ro.observe(f); }
+  for (const c of document.querySelectorAll('.chat')) c.scrollTop = c.scrollHeight;
+  try { localStorage.setItem('aip-role', S.role); localStorage.setItem('aip-page', S.page); } catch (e) {}
+};
+
+/* ---------- 交互 ---------- */
+const askBuilder = q => { if (!q.trim()) return; const [t, s] = botReply(q); S.bld.msgs.push({ r: 'u', t: q }, { r: 'a', t, s }); render(); };
+const askPortal = q => { if (!q.trim()) return; const [t, s] = portalAnswer(q); S.chat.push({ r: 'u', t: q }, { r: 'a', t, s }); render(); const i = $('p-in'); if (i) i.focus(); };
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  if (a === 'close' && e.target !== el && el.classList.contains('mask')) return;
+  switch (a) {
+    case 'role': S.role = id; S.page = ROLES[id].home; render(); toast(`已以「${ROLES[id].title}」身份进入`); break;
+    case 'logout': S.role = null; try { localStorage.removeItem('aip-role'); } catch (x) {} render(); break;
+    case 'go': S.page = id; render(); window.scrollTo(0, 0); break;
+    case 'toast': toast(id); break;
+    case 'preempt': S.preempt = !S.preempt; render(); break;
+    case 'level': S.level = +id; render(); break;
+    case 'diff': S.diff = +id; render(); break;
+    case 'audit': S.auditTab = id; render(); break;
+    case 'jobtab': S.jobTab = id; render(); break;
+    case 'mtab': S.modelTab = id; render(); break;
+    case 'copybill': { const csv = ['租户,卡时,Token(亿),存储(TB),费用(元)', ...BILL.map(b => [b[0], b[1], b[2], b[3], amt(b)].join(','))].join('\n'); navigator.clipboard.writeText(csv).then(() => toast('账单 CSV 已复制到剪贴板'), () => toast('浏览器不允许写剪贴板')); break; }
+    case 'log': dlg(`任务日志 · ${id}`, `<pre>${esc(id.startsWith('cv-') ? '[2026-12-11 09:02:14] INFO  rank0 加载数据集 风机叶片缺陷图像 v3 (186,402 张)\n[2026-12-11 09:05:40] INFO  epoch 1/40 step 1200 loss=0.842\n[2026-12-11 09:50:25] ERROR CUDA out of memory. Tried to allocate 3.20 GiB\n[2026-12-11 09:50:25] ERROR 任务失败，已保存检查点 ckpt-epoch-14\n[建议] batch_size 64 → 32，开启梯度累积 2 步' : '[2026-12-11 04:58:02] INFO  调度器：分配 rg-train-a800 / 8 卡\n[2026-12-11 05:00:11] INFO  加载基座模型与 LoRA 配置 r=64 alpha=128\n[2026-12-11 07:31:47] INFO  step 4200/6200 loss=1.214 lr=1.8e-4\n[2026-12-11 08:00:00] INFO  已保存检查点 ckpt-step-4200\n[2026-12-11 10:40:52] INFO  step 4216/6200 loss=1.207 吞吐 3,412 tokens/s/卡')}</pre>`, `<button class="btn" data-act="close">关闭</button>`); break;
+    case 'newjob': toast('训练任务创建向导：演示环境已预填配置，请在「训练任务」查看示例'); S.page = 'jobs'; render(); break;
+    case 'newnb': nbSpec = 1; nbDialog(); break;
+    case 'nbspec': nbSpec = +id; for (const o of document.querySelectorAll('[data-act=nbspec]')) o.setAttribute('aria-pressed', o.dataset.id === id); break;
+    case 'nbcreate': { const n = ($('nb-name').value || '').trim(); if (!n) { $('nb-name').focus(); toast('请填写实例名称'); break; } const nid = 'nb' + Date.now(); S.nbs.unshift({ id: nid, name: n, img: $('nb-img').value, spec: ['GPU 分片 1/4', 'GPU 1 卡 · 80GB', '昇腾 1 卡', 'CPU 16 核 64GB'][nbSpec], st: '启动中', age: '刚刚' }); close(); render(); toast('实例创建中，约 30 秒可用'); setTimeout(() => { const x = S.nbs.find(v => v.id === nid); if (x) { x.st = '运行中'; if (S.page === 'notebook') render(); toast(`${n} 已就绪`); } }, 2500); break; }
+    case 'nbopen': toast('演示环境：此处会在新标签页打开 JupyterLab'); break;
+    case 'nbtoggle': { const x = S.nbs.find(v => v.id === id); if (x) { x.st = x.st === '已停止' ? '运行中' : '已停止'; render(); toast(x.st === '运行中' ? '实例已启动' : '实例已停止，不再计费'); } break; }
+    case 'deploy': { const m = MODELS[+id]; dlg(`部署 ${m[2]}`, `<div class="form"><label class="fl"><span>服务名</span><input class="in" id="dp-name" value="svc-${Date.now().toString(36)}"></label><label class="fl"><span>实例数</span><select class="in" id="dp-n"><option>1</option><option selected>2</option><option>4</option></select></label><div class="note">推理默认使用 rg-infer-l20 资源组，弹性伸缩上限 8 实例；调用经 AI 网关鉴权并计入本项目账单。</div></div>`, `<button class="btn" data-act="close">取消</button><button class="btn pri" data-act="dpok" data-id="${id}">部署</button>`); break; }
+    case 'dpok': { const m = MODELS[+id]; S.services.unshift([esc($('dp-name').value || 'svc-new'), m[2], +$('dp-n').value, '—', '—', '启动中']); close(); S.modelTab = 'svc'; render(); toast('服务部署中'); setTimeout(() => { S.services[0][5] = '运行中'; S.services[0][3] = '0'; if (S.page === 'models') render(); }, 2500); break; }
+    case 'newagent': dlg('新建智能体', `<div class="opts">${[['空白智能体', '从零配置'], ['设备故障诊断助手', '电力集团模板'], ['制度与安规问答', '集团总部模板'], ['工单摘要', 'Skill 组合']].map((o, i) => `<button class="opt" data-act="tpl" data-id="${o[0]}"><b>${o[0]}</b><small>${o[1]}</small></button>`).join('')}</div>`, `<button class="btn" data-act="close">取消</button>`); break;
+    case 'tpl': S.bld.name = id === '空白智能体' ? '未命名智能体' : id; S.bld.msgs = []; close(); S.page = 'builder'; render(); toast(`已基于「${id}」创建，开始编排`); break;
+    case 'edit': S.agentSel = id; S.bld.name = AGS.find(x => x[0] === id)[1]; S.bld.msgs = []; S.page = 'builder'; render(); break;
+    case 'publish': dlg('发布智能体', `<div class="form"><div class="fl"><span>发布渠道</span>${['集团 AI 门户', '企业微信', '钉钉', '飞书', 'API 调用'].map((c, i) => `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox"${i < 2 ? ' checked' : ''}> ${c}</label>`).join('')}</div><div class="fl"><span>可见范围</span><select class="in"><option>装备制造全体员工</option><option>售后服务部</option><option>全集团（需集团审批）</option></select></div><div class="note">发布前将自动运行评测集（52 条），解决率低于 80% 时阻止发布。</div></div>`, `<button class="btn" data-act="close">取消</button><button class="btn pri" data-act="pubok" data-id="${id}">确认发布</button>`); break;
+    case 'pubok': S.agents[id] = '已发布'; close(); render(); toast('评测通过（解决率 88%），已发布到所选渠道'); break;
+    case 'kb': S.bld.kb[id] = !S.bld.kb[id]; render(); break;
+    case 'tool': S.bld.tool[id] = !S.bld.tool[id]; render(); break;
+    case 'bclear': S.bld.msgs = []; render(); break;
+    case 'bask': askBuilder(id); break;
+    case 'install': S.installed[id] = true; render(); toast('已复用到「装备制造 / 售后服务」空间'); break;
+    case 'pask': askPortal(id); break;
+    case 'app': S.app = id; S.chat = []; render(); break;
+    case 'close': close(); break;
+  }
+});
+document.addEventListener('submit', e => {
+  const f = e.target.dataset.form; if (!f) return; e.preventDefault();
+  if (f === 'bchat') askBuilder($('b-in').value); else askPortal($('p-in').value);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('modal').innerHTML) close();
+  if (e.key === 'Enter' && !e.shiftKey && (e.target.id === 'b-in' || e.target.id === 'p-in')) { e.preventDefault(); e.target.form.requestSubmit(); }
+});
+document.addEventListener('input', e => {
+  const a = e.target.dataset.act;
+  if (a === 'bname') S.bld.name = e.target.value; else if (a === 'bprompt') S.bld.prompt = e.target.value;
+});
+document.addEventListener('change', e => { if (e.target.dataset.act === 'bmodel') S.bld.model = e.target.value; });
+render();
+}
+</script>
+</body>
+</html>
